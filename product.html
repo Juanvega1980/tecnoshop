@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Detalles del producto - TecnoShop</title>
+  <link rel="icon" href="imagenes/favicon.ico" type="image/x-icon">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url("imagenes/fondo.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb);
+      padding:1rem;
+      text-align:center;
+    }
+    header h1 {
+      font-size:1.8rem;
+      margin:0;
+    }
+    header p {
+      font-size:0.9rem;
+    }
+    main {
+      flex:1;
+      width:100%;
+      max-width:1000px;
+      margin:2rem auto;
+      padding:1rem;
+    }
+    .product-detail {
+      background: rgba(255,255,255,0.1);
+      border-radius:12px;
+      padding:2rem;
+      backdrop-filter: blur(6px);
+      color: #000;
+    }
+    .product-detail img {
+      width:100%;
+      max-width:400px;
+      height:250px;
+      object-fit:contain;
+      border-radius:10px;
+      margin:0 auto 1rem;
+      display:block;
+    }
+    .product-detail h2 {
+      color:#1e3a8a;
+      margin:1rem 0;
+    }
+    .product-detail .price {
+      font-size:1.5rem;
+      font-weight:bold;
+      color:#1d4ed8;
+      margin:0.5rem 0;
+    }
+    .product-detail .desc {
+      margin:1rem 0;
+      line-height:1.6;
+    }
+    .features {
+      margin:1.5rem 0;
+    }
+    .features h3 {
+      color:#1e3a8a;
+      margin-bottom:0.5rem;
+    }
+    .features ul {
+      list-style:disc;
+      padding-left:1.3rem;
+      line-height:1.7;
+    }
+    .actions {
+      margin:1.5rem 0;
+      text-align:center;
+    }
+    .btn {
+      background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+      color:#fff;
+      border:none;
+      padding:0.7rem 1.5rem;
+      border-radius:8px;
+      font-weight:bold;
+      cursor:pointer;
+      font-size:1rem;
+    }
+    footer {
+      background:#1e3a8a;
+      text-align:center;
+      padding:1rem;
+      font-size:0.75rem;
+      margin-top:auto;
+    }
+    @media (max-width:600px) {
+      main { padding:0.5rem; }
+      .product-detail { padding:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TecnoShop</h1>
+    <p>Tu tienda de tecnología en Colombia</p>
+  </header>
+
+  <main>
+    <div class="product-detail" id="product-container">
+      <!-- El contenido se carga dinámicamente -->
+      <p style="text-align:center;">Cargando producto...</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 TecnoShop - Juan Carlos Vega Villanueva - Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    // Recuperar el ID del producto desde la URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('id');
+
+    if (!productId) {
+      document.getElementById('product-container').innerHTML = `
+        <p style="color:#f87171; text-align:center;">No se especificó un producto.</p>
+        <div style="text-align:center; margin-top:1rem;">
+          <a href="index.html" style="color:#1e3a8a; font-weight:bold;">← Volver al catálogo</a>
+        </div>
+      `;
+      exit;
+    }
+
+    // Datos de productos (debe coincidir con el de index.html)
+    const productos = [
+      { 
+        id: 'macbook', 
+        name: 'MacBook Air M2', 
+        price: 3996000, 
+        category: 'laptop', 
+        img: 'imagenes/macbook.jpg', 
+        desc: 'MacBook Air con chip M2, pantalla Retina, 8GB RAM, 512GB SSD.',
+        features: [
+          'Chip Apple M2',
+          'Pantalla Retina de 13.6"',
+          'Resolución: 2560x1664',
+          '8 GB de RAM unificada',
+          '512 GB SSD',
+          'Batería: hasta 18 horas',
+          'Sistema: macOS'
+        ]
+      },
+      { 
+        id: 'iphone', 
+        name: 'iPhone 13 Pro', 
+        price: 3596000, 
+        category: 'smartphone', 
+        img: 'imagenes/iphone.jpg', 
+        desc: 'iPhone 13 Pro con cámara triple, pantalla ProMotion y A15 Bionic.',
+        features: [
+          'Chip A15 Bionic',
+          'Pantalla Super Retina XDR de 6.1"',
+          'Tasa de refresco de 120Hz',
+          'Cámara triple de 12 MP',
+          'Zoom óptico: 3x',
+          'Resistencia al agua IP68',
+          'iOS 15 (actualizable)'
+        ]
+      },
+      { 
+        id: 'sony', 
+        name: 'Audífonos Sony WH-1000XM4', 
+        price: 1396000, 
+        category: 'audio', 
+        img: 'imagenes/sony.jpg', 
+        desc: 'Cancelación de ruido líder en la industria y sonido premium.',
+        features: [
+          'Cancelación activa de ruido',
+          'Duración de batería: 30 horas',
+          'Carga rápida: 3 min = 3 horas',
+          'Bluetooth 5.0',
+          'Control por voz con asistentes',
+          'Modo de atención ambiental',
+          'Conexión multipunto'
+        ]
+      },
+      { 
+        id: 'tablet', 
+        name: 'Samsung Tab S8', 
+        price: 2796000, 
+        category: 'accesorio', 
+        img: 'imagenes/tablet.jpg', 
+        desc: 'Tablet Samsung con pantalla táctil, S-Pen incluido.',
+        features: [
+          'Pantalla AMOLED de 11"',
+          'Resolución 2560x1600',
+          'Procesador Snapdragon 8 Gen 1',
+          '8 GB RAM, 128 GB almacenamiento',
+          'S-Pen incluido',
+          'Android 12',
+          'Soporta multitarea'
+        ]
+      },
+      { 
+        id: 'watch', 
+        name: 'Apple Watch Series 8', 
+        price: 1596000, 
+        category: 'reloj', 
+        img: 'imagenes/smartwatch.jpg', 
+        desc: 'Smartwatch con monitoreo de salud, GPS y más.',
+        features: [
+          'Monitorización de frecuencia cardíaca',
+          'Detección de caídas',
+          'Electrocardiograma (ECG)',
+          'GPS integrado',
+          'Resistencia al agua (50m)',
+          'Pantalla Retina siempre activa',
+          'Duración: hasta 18 horas'
+        ]
+      },
+      { 
+        id: 'canon', 
+        name: 'Canon EOS M50', 
+        price: 2596000, 
+        category: 'camara', 
+        img: 'imagenes/camara.jpg', 
+        desc: 'Cámara mirrorless compacta ideal para creadores de contenido.',
+        features: [
+          'Sensor CMOS APS-C de 24.1 MP',
+          'Grabación 4K',
+          'Enfoque automático dual pixel',
+          'Pantalla táctil abatible',
+          'Wi-Fi y Bluetooth',
+          'Micrófono externo compatible',
+          'Objetivo 15-45mm incluido'
+        ]
+      },
+      { 
+        id: 'dell', 
+        name: 'Dell XPS 13', 
+        price: 4396000, 
+        category: 'laptop', 
+        img: 'imagenes/dell.jpg', 
+        desc: 'Ultrabook compacto con pantalla InfinityEdge y alto rendimiento.',
+        features: [
+          'Procesador Intel Core i7-1250U',
+          '16 GB RAM LPDDR5',
+          '512 GB SSD NVMe',
+          'Pantalla 13.4" FHD+ (1920x1200)',
+          'Relación pantalla-cuerpo 91.5%',
+          'Windows 11 Pro',
+          'Teclado retroiluminado'
+        ]
+      },
+      { 
+        id: 'xiaomi', 
+        name: 'Xiaomi Mi 13', 
+        price: 1996000, 
+        category: 'smartphone', 
+        img: 'imagenes/xiaomi.jpg', 
+        desc: 'Smartphone potente con cámara avanzada y batería duradera.',
+        features: [
+          'Chip Snapdragon 8 Gen 2',
+          'Pantalla AMOLED de 6.36"',
+          '120Hz, resolución 1080x2400',
+          'Cámara principal de 50 MP',
+          'Batería de 4500 mAh',
+          'Carga rápida de 67W',
+          'MIUI 14 basado en Android 13'
+        ]
+      },
+      { 
+        id: 'hp', 
+        name: 'HP Pavilion 15', 
+        price: 2796000, 
+        category: 'laptop', 
+        img: 'imagenes/hp.jpg', 
+        desc: 'Laptop versátil para trabajo y estudio con buena relación precio-calidad.',
+        features: [
+          'Procesador Intel Core i5-1235U',
+          '8 GB RAM, ampliables',
+          '512 GB SSD',
+          'Pantalla FHD de 15.6"',
+          'Tarjeta gráfica integrada Intel Iris Xe',
+          'Windows 11 Home',
+          'Puertos: USB-C, HDMI, lector SD'
+        ]
+      },
+      { 
+        id: 'logitech', 
+        name: 'Mouse Logitech MX Master', 
+        price: 396000, 
+        category: 'accesorio', 
+        img: 'imagenes/logitech.jpg', 
+        desc: 'Mouse ergonómico con múltiples botones personalizables.',
+        features: [
+          'Diseño ergonómico para diestros',
+          'Rueda de desplazamiento precisa',
+          '7 botones personalizables',
+          'Conexión Bluetooth y receptor USB',
+          'Compatible con múltiples dispositivos',
+          'Batería recargable (hasta 70 días)',
+          'Scroll silencioso'
+        ]
+      },
+      { 
+        id: 'sandisk', 
+        name: 'SanDisk SSD 1TB', 
+        price: 516000, 
+        category: 'accesorio', 
+        img: 'imagenes/sandisk.jpg', 
+        desc: 'Almacenamiento rápido y confiable para tus archivos.',
+        features: [
+          'Capacidad: 1 TB',
+          'Interfaz: NVMe PCIe Gen3 x4',
+          'Velocidad lectura: hasta 560 MB/s',
+          'Velocidad escritura: hasta 530 MB/s',
+          'Ideal para laptops y escritorio',
+          'Resistente a golpes y vibraciones',
+          'Firmware optimizado'
+        ]
+      },
+      { 
+        id: 'echo', 
+        name: 'Amazon Echo Dot', 
+        price: 196000, 
+        category: 'accesorio', 
+        img: 'imagenes/echo.jpg', 
+        desc: 'Asistente inteligente para tu hogar con Alexa.',
+        features: [
+          'Altavoz de rango completo',
+          'Control por voz con Alexa',
+          'Compatibilidad con dispositivos IoT',
+          'Bluetooth y Wi-Fi',
+          'Mando a distancia incluido',
+          'Modo privacidad con botón físico',
+          'Diseño compacto y moderno'
+        ]
+      },
+      { 
+        id: 'anker', 
+        name: 'Cargador Anker 65W', 
+        price: 156000, 
+        category: 'accesorio', 
+        img: 'imagenes/anker.jpg', 
+        desc: 'Carga rápida para laptops y móviles con múltiple puerto.',
+        features: [
+          'Potencia: 65W',
+          'Puertos: 2x USB-C, 1x USB-A',
+          'Tecnología Power Delivery (PD)',
+          'Compacto y portátil',
+          'Protección contra sobrecarga',
+          'Ideal para MacBook, iPhone, Android',
+          'Cable no incluido'
+        ]
+      },
+      { 
+        id: 'monitor', 
+        name: 'Monitor LG 24"', 
+        price: 796000, 
+        category: 'monitor', 
+        img: 'imagenes/monitor.jpg', 
+        desc: 'Monitor Full HD de 24 pulgadas con buena reproducción de color.',
+        features: [
+          'Pantalla LED de 24"',
+          'Resolución Full HD (1920x1080)',
+          'Tasa de refresco: 75Hz',
+          'Tiempo de respuesta: 5ms',
+          'Conectores: HDMI, VGA',
+          'Ángulo de visión amplio',
+          'Modo de bajo azul'
+        ]
+      },
+      { 
+        id: 'teclado', 
+        name: 'Teclado Mecánico RGB', 
+        price: 356000, 
+        category: 'accesorio', 
+        img: 'imagenes/teclado.jpg', 
+        desc: 'Teclado con retroiluminación RGB y switches táctiles.',
+        features: [
+          'Switches mecánicos táctiles',
+          'Retroiluminación RGB personalizable',
+          'Diseño anti-ghosting (100% rollover)',
+          'Conexión USB-C',
+          'Teclas programables',
+          'Durabilidad: 50 millones de pulsaciones',
+          'Compatible con Windows y Mac'
+        ]
+      },
+    ];
+
+    // Buscar el producto
+    const product = productos.find(p => p.id === productId);
+
+    if (!product) {
+      document.getElementById('product-container').innerHTML = `
+        <p style="color:#f87171; text-align:center;">Producto no encontrado.</p>
+        <div style="text-align:center; margin-top:1rem;">
+          <a href="index.html" style="color:#1e3a8a; font-weight:bold;">← Volver al catálogo</a>
+        </div>
+      `;
+    } else {
+      // Mostrar el producto
+      const container = document.getElementById('product-container');
+      container.innerHTML = `
+        <img src="${product.img}" alt="${product.name}">
+        <h2>${product.name}</h2>
+        <div class="price">${formatCOP(product.price)}</div>
+        <div class="desc">${product.desc}</div>
+        <div class="features">
+          <h3>Características:</h3>
+          <ul>
+            ${product.features.map(feat => `<li>${feat}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="addToCart('${product.name}', ${product.price}, '${product.id}')">
+            Agregar al carrito
+          </button>
+        </div>
+        <div style="text-align:center; margin-top:1rem;">
+          <a href="index.html" style="color:#1e3a8a; font-weight:bold;">← Volver al catálogo</a>
+        </div>
+      `;
+    }
+
+    // Funciones auxiliares
+    function formatCOP(value) {
+      return new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', minimumFractionDigits:0 }).format(value);
+    }
+
+    function addToCart(name, price, id) {
+      let cart = JSON.parse(localStorage.getItem('carritoTecnoShop') || '[]');
+      cart.push({ name, price, id });
+      localStorage.setItem('carritoTecnoShop', JSON.stringify(cart));
+      alert(`${name} agregado al carrito.`);
+    }
+  </script>
+</body>
+</html>

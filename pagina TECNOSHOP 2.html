@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TecnoShop - Venta de Tecnología</title>
+  <meta name="description" content="TecnoShop es tu tienda online de tecnología en Colombia. Encuentra laptops, smartphones, accesorios y más con carrito persistido, búsqueda, filtros y login.">
+  <link rel="icon" href="imagenes/favicon.ico" type="image/x-icon">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: url("imagenes/fondo.jpg") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb);
+      padding:1rem 1rem;
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:0.5rem;
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    .brand { display:flex; align-items:center; gap:10px; }
+    header img.logo { width:50px; height:auto; }
+    header .title-wrapper { display:flex; flex-direction:column; }
+    header h1 { font-size:1.8rem; margin:0; }
+    header p { font-size:0.75rem; margin-top:2px; }
+    nav { display:flex; gap:1rem; flex-wrap:wrap; }
+    nav a { color:#fff; text-decoration:none; font-weight:bold; transition:color .2s; }
+    nav a:hover { color:#facc15; }
+    .controls {
+      display:flex;
+      gap:1rem;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:0.5rem;
+    }
+    .search-filter {
+      display:flex;
+      gap:0.75rem;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .search-filter input, .search-filter select {
+      padding:0.5rem 0.75rem;
+      border-radius:6px;
+      border:none;
+      font-size:0.9rem;
+    }
+    .login-status {
+      display:flex;
+      gap:1rem;
+      align-items:center;
+    }
+    .btn { cursor:pointer; border:none; padding:0.5rem 0.9rem; border-radius:6px; font-weight:bold; }
+    .btn-primary { background: linear-gradient(90deg,#1e3a8a,#3b82f6); color:#fff; }
+    .btn-secondary { background: rgba(255,255,255,0.15); color:#fff; }
+    .cart-indicator {
+      position:relative;
+      display:inline-block;
+    }
+    .cart-count {
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      background:#fcd34d;
+      color:#1e3a8a;
+      border-radius:50%;
+      font-size:0.65rem;
+      padding:4px 6px;
+      font-weight:bold;
+    }
+    main {
+      flex:1;
+      width:100%;
+      max-width:1400px;
+      margin:auto;
+      padding:1rem;
+    }
+    section { margin-top:1rem; padding:1.75rem; background: rgba(255,255,255,0.08); border-radius:12px; backdrop-filter:blur(6px); }
+    h2 { text-align:center; color:#fcd34d; margin-bottom:0.75rem; font-size:2rem; }
+    .productos {
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+      gap:1.5rem;
+    }
+    .producto {
+      background:#fff;
+      color:#000;
+      border-radius:10px;
+      padding:1rem;
+      display:flex;
+      flex-direction:column;
+      gap:0.5rem;
+      position:relative;
+      box-shadow:0 8px 25px rgba(0,0,0,0.2);
+      transition:transform .25s ease;
+    }
+    .producto:hover { transform:scale(1.03); }
+    .producto img { width:100%; height:160px; object-fit:contain; cursor:pointer; }
+    .producto h3 { margin:0; font-size:1.1rem; }
+    .producto .price { font-weight:bold; color:#1d4ed8; }
+    .producto .actions { margin-top:auto; display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .producto button { flex:1; padding:0.5rem; border:none; border-radius:8px; font-weight:bold; cursor:pointer; }
+    .add-cart { background: linear-gradient(90deg, #1e3a8a, #3b82f6); color:#fff; }
+    .login-modal, .overlay {
+      position:fixed;
+      inset:0;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      z-index:100;
+    }
+    .overlay { background:rgba(0,0,0,0.6); }
+    .login-box {
+      background:#fff;
+      padding:1.75rem;
+      border-radius:10px;
+      width:320px;
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+      position:relative;
+    }
+    .login-box h3 { margin:0; }
+    .login-box input {
+      padding:0.5rem 0.75rem;
+      border-radius:6px;
+      border:1px solid #ccc;
+      font-size:1rem;
+    }
+    .close-btn {
+      position:absolute;
+      top:8px;
+      right:8px;
+      background:none;
+      border:none;
+      font-size:1.1rem;
+      cursor:pointer;
+    }
+    .user-greeting { font-size:0.9rem; }
+    .filters-row { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center; }
+    .cart { position:fixed; right:20px; bottom:20px; background:#1e3a8a; color:#fff; border-radius:12px; padding:1rem; width:320px; max-width:90%; box-shadow:0 25px 50px rgba(0,0,0,0.35); z-index:50; font-size:0.9rem; }
+    .cart-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; }
+    .cart-items { max-height:260px; overflow-y:auto; margin-bottom:0.75rem; }
+    .cart-item {
+      background:rgba(255,255,255,0.08);
+      padding:8px;
+      border-radius:6px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:6px;
+    }
+    .cart-item .info { flex:1; }
+    .cart-item button { background:none; border:none; color:#f87171; cursor:pointer; font-size:1rem; }
+    .cart-total { font-weight:bold; margin-bottom:6px; }
+    .checkout-btn {
+      width:100%;
+      padding:0.6rem;
+      border:none;
+      border-radius:8px;
+      background:#fcd34d;
+      color:#1e3a8a;
+      font-weight:bold;
+      cursor:pointer;
+      transition:filter .2s;
+    }
+    .checkout-btn:hover { filter:brightness(1.05); }
+    footer {
+      background:#1e3a8a;
+      text-align:center;
+      padding:1rem;
+      font-size:0.75rem;
+      margin-top:2rem;
+    }
+    @media (max-width:900px){
+      header { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login modal -->
+  <div class="overlay" id="overlay" style="display:none;"></div>
+  <div class="login-modal" id="loginModal" style="display:none;">
+    <div class="login-box" aria-label="Login simulado">
+      <button class="close-btn" aria-label="Cerrar login" onclick="hideLogin()">✕</button>
+      <h3>Iniciar sesión</h3>
+      <input type="text" id="login-username" placeholder="Usuario" aria-label="Usuario">
+      <input type="password" id="login-password" placeholder="Contraseña" aria-label="Contraseña">
+      <button class="btn btn-primary" onclick="performLogin()">Entrar</button>
+      <div style="font-size:0.8rem; margin-top:4px;">(Es simulado; se guarda en localStorage)</div>
+    </div>
+  </div>
+  <header aria-label="Encabezado principal">
+    <div class="brand">
+      <img src="imagenes/logo.png" alt="Logo TecnoShop" class="logo">
+      <div class="title-wrapper">
+        <h1>TecnoShop</h1>
+        <p>Tu tienda de tecnología en Colombia</p>
+      </div>
+    </div>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#productos">Productos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="controls">
+      <div class="search-filter">
+        <input type="text" id="searchInput" placeholder="Buscar producto..." aria-label="Buscar producto">
+        <select id="categoryFilter" aria-label="Filtrar por categoría">
+          <option value="todas">Todas las categorías</option>
+          <option value="laptop">Laptops</option>
+          <option value="smartphone">Smartphones</option>
+          <option value="audio">Audio</option>
+          <option value="accesorio">Accesorios</option>
+          <option value="reloj">Smartwatch</option>
+          <option value="camara">Cámaras</option>
+          <option value="monitor">Monitores</option>
+        </select>
+      </div>
+      <div class="login-status">
+        <div class="user-greeting" id="userGreeting"></div>
+        <button class="btn btn-secondary" onclick="showLogin()" id="loginBtn">Iniciar sesión</button>
+        <div class="cart-indicator" aria-label="Ver carrito">
+          <button class="btn btn-primary" onclick="toggleCart()" aria-label="Abrir carrito">
+            🛒 Carrito
+          </button>
+          <div class="cart-count" id="headerCartCount">0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="inicio">
+      <h2>Bienvenido a TecnoShop</h2>
+      <p style="text-align:center;">Encuentra laptops, smartphones, audífonos y más a los mejores precios en Colombia. Usa los filtros o busca directamente.</p>
+    </section>
+    <section id="productos">
+      <h2>Catálogo de Productos</h2>
+      <div class="productos" id="productGrid">
+        <!-- Productos se inyectan desde JS -->
+      </div>
+    </section>
+    <section id="contacto" style="margin-top:2rem;">
+      <h2>Contacto</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.5rem;">
+        <!-- Info -->
+        <div style="background:rgba(255,255,255,0.05); padding:1.5rem; border-radius:10px;">
+          <h3 style="color:#fcd34d;">Datos de contacto</h3>
+          <p>📧 contacto@tecnoshop.com</p>
+          <p>📧 Alternativo: Juanc_vegav@soy.sena.edu.co</p>
+          <p>📞 +57 321 9411517</p>
+          <p>📍 Carrera 10 #20-30, Bogotá, Colombia</p>
+          <div style="margin-top:10px;">
+            <strong>Síguenos:</strong>
+            <div style="display:flex; gap:10px; margin-top:5px;">
+              <div style="background:rgba(255,255,255,0.15); padding:6px; border-radius:50%;"><small>FB</small></div>
+              <div style="background:rgba(255,255,255,0.15); padding:6px; border-radius:50%;"><small>IG</small></div>
+              <div style="background:rgba(255,255,255,0.15); padding:6px; border-radius:50%;"><small>WA</small></div>
+            </div>
+          </div>
+          <div style="margin-top:12px; border-radius:10px; overflow:hidden; height:220px;">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.1234567890123!2d-74.0731234!3d4.6097102!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f99c3e8b0c2b7%3A0x123456789abcdef!2sCarrera%2010%20%2320-30%2C%20Bogot%C3%A1%2C%20Colombia!5e0!3m2!1ses!2sco!4v1691318400000!5m2!1ses!2sco" 
+              width="100%" height="100%" style="border:0;" loading="lazy" aria-label="Mapa de ubicación">
+            </iframe>
+          </div>
+        </div>
+        <!-- Formulario con EmailJS -->
+        <div style="background:rgba(255,255,255,0.05); padding:1.5rem; border-radius:10px;">
+          <h3 style="color:#fcd34d;">Escríbenos</h3>
+          <form id="contactForm">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <input type="text" name="user_name" placeholder="Tu nombre" required aria-label="Nombre" id="contactName" style="padding:0.75rem; border-radius:6px; border:none; font-size:1rem;">
+              <input type="email" name="user_email" placeholder="Tu correo" required aria-label="Correo" id="contactEmail" style="padding:0.75rem; border-radius:6px; border:none; font-size:1rem;">
+              <textarea name="message" placeholder="Mensaje" required aria-label="Mensaje" id="contactMessage" rows="5" style="padding:0.75rem; border-radius:6px; border:none; font-size:1rem;"></textarea>
+              <button type="submit" class="btn btn-primary" style="width:fit-content;">Enviar mensaje</button>
+              <div id="contactFeedback" style="margin-top:6px; font-size:0.9rem;"></div>
+            </div>
+          </form>
+          <p style="font-size:0.7rem; margin-top:6px;">Para que el envío funcione necesitas configurar EmailJS con tu <strong>Service ID</strong>, <strong>Template ID</strong> y <strong>User ID</strong> en el script.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- Carrito -->
+  <div class="cart" id="cart" aria-label="Carrito de compras">
+    <div class="cart-header">
+      <div><strong>Carrito</strong></div>
+      <div><button onclick="toggleCart()" aria-label="Cerrar carrito" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.1rem;">✕</button></div>
+    </div>
+    <div class="cart-items" id="cart-items">
+      <p style="font-size:0.85rem;">No hay productos en el carrito.</p>
+    </div>
+    <div class="cart-total" id="cart-total">Total: $0 COP</div>
+    <button class="checkout-btn" onclick="checkout()">Pagar</button>
+  </div>
+  <footer>
+    <p>&copy; 2025 TecnoShop - Juan Carlos Vega Villanueva - Análisis y Desarrollo de Software - Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    // --------- Datos de productos con características técnicas ----------
+    const productos = [
+      { 
+        id: 'macbook', 
+        name: 'MacBook Air M2', 
+        price: 3996000, 
+        category: 'laptop', 
+        img: 'imagenes/macbook.jpg', 
+        desc: 'MacBook Air con chip M2, pantalla Retina, 8GB RAM, 512GB SSD.',
+        features: [
+          'Chip Apple M2',
+          'Pantalla Retina de 13.6"',
+          'Resolución: 2560x1664',
+          '8 GB de RAM unificada',
+          '512 GB SSD',
+          'Batería: hasta 18 horas',
+          'Sistema: macOS'
+        ]
+      },
+      { 
+        id: 'iphone', 
+        name: 'iPhone 13 Pro', 
+        price: 3596000, 
+        category: 'smartphone', 
+        img: 'imagenes/iphone.jpg', 
+        desc: 'iPhone 13 Pro con cámara triple, pantalla ProMotion y A15 Bionic.',
+        features: [
+          'Chip A15 Bionic',
+          'Pantalla Super Retina XDR de 6.1"',
+          'Tasa de refresco de 120Hz',
+          'Cámara triple de 12 MP',
+          'Zoom óptico: 3x',
+          'Resistencia al agua IP68',
+          'iOS 15 (actualizable)'
+        ]
+      },
+      { 
+        id: 'sony', 
+        name: 'Audífonos Sony WH-1000XM4', 
+        price: 1396000, 
+        category: 'audio', 
+        img: 'imagenes/sony.jpg', 
+        desc: 'Cancelación de ruido líder en la industria y sonido premium.',
+        features: [
+          'Cancelación activa de ruido',
+          'Duración de batería: 30 horas',
+          'Carga rápida: 3 min = 3 horas',
+          'Bluetooth 5.0',
+          'Control por voz con asistentes',
+          'Modo de atención ambiental',
+          'Conexión multipunto'
+        ]
+      },
+      { 
+        id: 'tablet', 
+        name: 'Samsung Tab S8', 
+        price: 2796000, 
+        category: 'accesorio', 
+        img: 'imagenes/tablet.jpg', 
+        desc: 'Tablet Samsung con pantalla táctil, S-Pen incluido.',
+        features: [
+          'Pantalla AMOLED de 11"',
+          'Resolución 2560x1600',
+          'Procesador Snapdragon 8 Gen 1',
+          '8 GB RAM, 128 GB almacenamiento',
+          'S-Pen incluido',
+          'Android 12',
+          'Soporta multitarea'
+        ]
+      },
+      { 
+        id: 'watch', 
+        name: 'Apple Watch Series 8', 
+        price: 1596000, 
+        category: 'reloj', 
+        img: 'imagenes/smartwatch.jpg', 
+        desc: 'Smartwatch con monitoreo de salud, GPS y más.',
+        features: [
+          'Monitorización de frecuencia cardíaca',
+          'Detección de caídas',
+          'Electrocardiograma (ECG)',
+          'GPS integrado',
+          'Resistencia al agua (50m)',
+          'Pantalla Retina siempre activa',
+          'Duración: hasta 18 horas'
+        ]
+      },
+      { 
+        id: 'canon', 
+        name: 'Canon EOS M50', 
+        price: 2596000, 
+        category: 'camara', 
+        img: 'imagenes/camara.jpg', 
+        desc: 'Cámara mirrorless compacta ideal para creadores de contenido.',
+        features: [
+          'Sensor CMOS APS-C de 24.1 MP',
+          'Grabación 4K',
+          'Enfoque automático dual pixel',
+          'Pantalla táctil abatible',
+          'Wi-Fi y Bluetooth',
+          'Micrófono externo compatible',
+          'Objetivo 15-45mm incluido'
+        ]
+      },
+      { 
+        id: 'dell', 
+        name: 'Dell XPS 13', 
+        price: 4396000, 
+        category: 'laptop', 
+        img: 'imagenes/dell.jpg', 
+        desc: 'Ultrabook compacto con pantalla InfinityEdge y alto rendimiento.',
+        features: [
+          'Procesador Intel Core i7-1250U',
+          '16 GB RAM LPDDR5',
+          '512 GB SSD NVMe',
+          'Pantalla 13.4" FHD+ (1920x1200)',
+          'Relación pantalla-cuerpo 91.5%',
+          'Windows 11 Pro',
+          'Teclado retroiluminado'
+        ]
+      },
+      { 
+        id: 'xiaomi', 
+        name: 'Xiaomi Mi 13', 
+        price: 1996000, 
+        category: 'smartphone', 
+        img: 'imagenes/xiaomi.jpg', 
+        desc: 'Smartphone potente con cámara avanzada y batería duradera.',
+        features: [
+          'Chip Snapdragon 8 Gen 2',
+          'Pantalla AMOLED de 6.36"',
+          '120Hz, resolución 1080x2400',
+          'Cámara principal de 50 MP',
+          'Batería de 4500 mAh',
+          'Carga rápida de 67W',
+          'MIUI 14 basado en Android 13'
+        ]
+      },
+      { 
+        id: 'hp', 
+        name: 'HP Pavilion 15', 
+        price: 2796000, 
+        category: 'laptop', 
+        img: 'imagenes/hp.jpg', 
+        desc: 'Laptop versátil para trabajo y estudio con buena relación precio-calidad.',
+        features: [
+          'Procesador Intel Core i5-1235U',
+          '8 GB RAM, ampliables',
+          '512 GB SSD',
+          'Pantalla FHD de 15.6"',
+          'Tarjeta gráfica integrada Intel Iris Xe',
+          'Windows 11 Home',
+          'Puertos: USB-C, HDMI, lector SD'
+        ]
+      },
+      { 
+        id: 'logitech', 
+        name: 'Mouse Logitech MX Master', 
+        price: 396000, 
+        category: 'accesorio', 
+        img: 'imagenes/logitech.jpg', 
+        desc: 'Mouse ergonómico con múltiples botones personalizables.',
+        features: [
+          'Diseño ergonómico para diestros',
+          'Rueda de desplazamiento precisa',
+          '7 botones personalizables',
+          'Conexión Bluetooth y receptor USB',
+          'Compatible con múltiples dispositivos',
+          'Batería recargable (hasta 70 días)',
+          'Scroll silencioso'
+        ]
+      },
+      { 
+        id: 'sandisk', 
+        name: 'SanDisk SSD 1TB', 
+        price: 516000, 
+        category: 'accesorio', 
+        img: 'imagenes/sandisk.jpg', 
+        desc: 'Almacenamiento rápido y confiable para tus archivos.',
+        features: [
+          'Capacidad: 1 TB',
+          'Interfaz: NVMe PCIe Gen3 x4',
+          'Velocidad lectura: hasta 560 MB/s',
+          'Velocidad escritura: hasta 530 MB/s',
+          'Ideal para laptops y escritorio',
+          'Resistente a golpes y vibraciones',
+          'Firmware optimizado'
+        ]
+      },
+      { 
+        id: 'echo', 
+        name: 'Amazon Echo Dot', 
+        price: 196000, 
+        category: 'accesorio', 
+        img: 'imagenes/echo.jpg', 
+        desc: 'Asistente inteligente para tu hogar con Alexa.',
+        features: [
+          'Altavoz de rango completo',
+          'Control por voz con Alexa',
+          'Compatibilidad con dispositivos IoT',
+          'Bluetooth y Wi-Fi',
+          'Mando a distancia incluido',
+          'Modo privacidad con botón físico',
+          'Diseño compacto y moderno'
+        ]
+      },
+      { 
+        id: 'anker', 
+        name: 'Cargador Anker 65W', 
+        price: 156000, 
+        category: 'accesorio', 
+        img: 'imagenes/anker.jpg', 
+        desc: 'Carga rápida para laptops y móviles con múltiple puerto.',
+        features: [
+          'Potencia: 65W',
+          'Puertos: 2x USB-C, 1x USB-A',
+          'Tecnología Power Delivery (PD)',
+          'Compacto y portátil',
+          'Protección contra sobrecarga',
+          'Ideal para MacBook, iPhone, Android',
+          'Cable no incluido'
+        ]
+      },
+      { 
+        id: 'monitor', 
+        name: 'Monitor LG 24"', 
+        price: 796000, 
+        category: 'monitor', 
+        img: 'imagenes/monitor.jpg', 
+        desc: 'Monitor Full HD de 24 pulgadas con buena reproducción de color.',
+        features: [
+          'Pantalla LED de 24"',
+          'Resolución Full HD (1920x1080)',
+          'Tasa de refresco: 75Hz',
+          'Tiempo de respuesta: 5ms',
+          'Conectores: HDMI, VGA',
+          'Ángulo de visión amplio',
+          'Modo de bajo azul'
+        ]
+      },
+      { 
+        id: 'teclado', 
+        name: 'Teclado Mecánico RGB', 
+        price: 356000, 
+        category: 'accesorio', 
+        img: 'imagenes/teclado.jpg', 
+        desc: 'Teclado con retroiluminación RGB y switches táctiles.',
+        features: [
+          'Switches mecánicos táctiles',
+          'Retroiluminación RGB personalizable',
+          'Diseño anti-ghosting (100% rollover)',
+          'Conexión USB-C',
+          'Teclas programables',
+          'Durabilidad: 50 millones de pulsaciones',
+          'Compatible con Windows y Mac'
+        ]
+      },
+    ];
+
+    // --------- Carrito persistido ----------
+    let cart = JSON.parse(localStorage.getItem('carritoTecnoShop') || '[]');
+    const cartItemsEl = document.getElementById('cart-items');
+    const cartTotalEl = document.getElementById('cart-total');
+    const headerCartCount = document.getElementById('headerCartCount');
+
+    function persistCart() {
+      localStorage.setItem('carritoTecnoShop', JSON.stringify(cart));
+    }
+
+    function formatCOP(value) {
+      return new Intl.NumberFormat('es-CO', { style:'currency', currency:'COP', minimumFractionDigits:0 }).format(value);
+    }
+
+    function renderCart() {
+      cartItemsEl.innerHTML = '';
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<p style="font-size:0.85rem;">No hay productos en el carrito.</p>';
+      } else {
+        cart.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <div class="info">
+              <div style="font-weight:600;">${item.name}</div>
+              <div style="font-size:0.75rem;">${formatCOP(item.price)}</div>
+            </div>
+            <button aria-label="Eliminar ${item.name}" onclick="removeFromCart(${idx})">✕</button>
+          `;
+          cartItemsEl.appendChild(div);
+        });
+      }
+      const total = cart.reduce((sum,i)=>sum+i.price,0);
+      cartTotalEl.textContent = 'Total: ' + formatCOP(total);
+      headerCartCount.textContent = cart.length;
+    }
+
+    function addToCart(name, price, id) {
+      cart.push({ name, price, id });
+      persistCart();
+      renderCart();
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx,1);
+      persistCart();
+      renderCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        alert('El carrito está vacío.');
+        return;
+      }
+      const total = cart.reduce((s,i)=>s+i.price,0);
+      alert('Total a pagar: ' + formatCOP(total) + '\n(Compra simulada) Gracias por tu preferencia.');
+      cart = [];
+      persistCart();
+      renderCart();
+    }
+
+    function toggleCart() {
+      const cartEl = document.getElementById('cart');
+      cartEl.style.display = cartEl.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // === Mostrar detalles del producto en modal ===
+    function showProductDetail(id) {
+      const product = productos.find(p => p.id === id);
+      if (!product) return;
+
+      let modal = document.getElementById('productDetailModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'productDetailModal';
+        modal.className = 'overlay';
+        modal.style.display = 'flex';
+        modal.style.justifyContent = 'center';
+        modal.style.alignItems = 'center';
+        modal.style.position = 'fixed';
+        modal.style.inset = '0';
+        modal.style.backgroundColor = 'rgba(0,0,0,0.7)';
+        modal.style.zIndex = '1000';
+        modal.innerHTML = `
+          <div class="login-box" style="max-width:600px; width:90%; max-height:90vh; overflow-y:auto; background:#fff; padding:1.75rem; border-radius:12px; position:relative; color:#000;">
+            <button class="close-btn" onclick="closeProductDetail()" style="position:absolute; top:10px; right:10px; font-size:1.3rem;">✕</button>
+            <h2 style="color:#1e3a8a; margin:0 0 1rem 0;" id="detailName"></h2>
+            <img id="detailImg" src="" alt="" style="width:100%; height:200px; object-fit:contain; border-radius:8px; margin-bottom:1rem;">
+            <p><strong style="color:#000;">Precio:</strong> <span id="detailPrice" style="color:#000;"></span></p>
+            <p><strong style="color:#000;">Descripción:</strong> <span id="detailDesc" style="color:#000;"></span></p>
+            <div style="margin:1rem 0;">
+              <strong style="color:#000;">Características:</strong>
+              <ul id="detailFeatures" style="margin-top:0.5rem; font-size:0.9rem; color:#000;"></ul>
+            </div>
+            <div style="margin-top:1.5rem; text-align:center;">
+              <button class="btn btn-primary" onclick="addFromModal()">Agregar al carrito</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+      }
+
+      // Actualizar contenido del modal
+      document.getElementById('detailName').textContent = product.name;
+      document.getElementById('detailImg').src = product.img;
+      document.getElementById('detailImg').alt = product.name;
+      document.getElementById('detailPrice').textContent = formatCOP(product.price);
+      document.getElementById('detailDesc').textContent = product.desc;
+
+      // Limpiar y llenar características
+      const featuresList = document.getElementById('detailFeatures');
+      featuresList.innerHTML = '';
+      product.features.forEach(feat => {
+        const li = document.createElement('li');
+        li.textContent = feat;
+        featuresList.appendChild(li);
+      });
+
+      // Guardar producto temporal
+      window.currentProductToAdd = { name: product.name, price: product.price, id: product.id };
+
+      // Mostrar modal
+      modal.style.display = 'flex';
+    }
+
+    function addFromModal() {
+      if (window.currentProductToAdd) {
+        addToCart(window.currentProductToAdd.name, window.currentProductToAdd.price, window.currentProductToAdd.id);
+        closeProductDetail();
+      }
+    }
+
+    function closeProductDetail() {
+      const modal = document.getElementById('productDetailModal');
+      if (modal) modal.style.display = 'none';
+      window.currentProductToAdd = null;
+    }
+
+    // --------- Renderizar productos ----------
+    const productGrid = document.getElementById('productGrid');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    function matchesFilter(prod, text, category) {
+      const matchesText = prod.name.toLowerCase().includes(text.toLowerCase());
+      const matchesCategory = category === 'todas' || prod.category === category;
+      return matchesText && matchesCategory;
+    }
+
+    function renderProducts() {
+      const text = searchInput.value.trim();
+      const category = categoryFilter.value;
+      productGrid.innerHTML = '';
+      const filtered = productos.filter(p => matchesFilter(p, text, category));
+      if (filtered.length === 0) {
+        productGrid.innerHTML = '<p style="grid-column:1/-1; text-align:center;">No se encontraron productos.</p>';
+        return;
+      }
+      filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'producto';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" loading="lazy" onclick="showProductDetail('${p.id}')">
+          <h3>${p.name}</h3>
+          <div class="price">${formatCOP(p.price)}</div>
+          <div class="actions">
+            <button class="add-cart" aria-label="Agregar ${p.name} al carrito" onclick="addToCart('${p.name}', ${p.price}, '${p.id}')">Agregar</button>
+          </div>
+        `;
+        productGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener('input', renderProducts);
+    categoryFilter.addEventListener('change', renderProducts);
+
+    // --------- Login simulado ----------
+    function showLogin() {
+      document.getElementById('loginModal').style.display = 'flex';
+      document.getElementById('overlay').style.display = 'block';
+    }
+    function hideLogin() {
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+    function performLogin() {
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value;
+      if (!user || !pass) {
+        alert('Ingresa usuario y contraseña.');
+        return;
+      }
+      localStorage.setItem('usuarioTecnoShop', JSON.stringify({ username: user }));
+      updateUserGreeting();
+      hideLogin();
+    }
+    function logout() {
+      localStorage.removeItem('usuarioTecnoShop');
+      updateUserGreeting();
+    }
+    function updateUserGreeting() {
+      const ug = document.getElementById('userGreeting');
+      const stored = JSON.parse(localStorage.getItem('usuarioTecnoShop') || 'null');
+      if (stored && stored.username) {
+        ug.innerHTML = `Hola, ${stored.username} <button onclick="logout()" style="margin-left:6px; background:none; border:none; color:#fcd34d; cursor:pointer; font-size:0.8rem;">(Salir)</button>`;
+        document.getElementById('loginBtn').style.display = 'none';
+      } else {
+        ug.textContent = '';
+        document.getElementById('loginBtn').style.display = 'inline-block';
+      }
+    }
+
+    // --------- Contacto con EmailJS ----------
+    const EMAILJS_SERVICE_ID = 'TU_SERVICE_ID';
+    const EMAILJS_TEMPLATE_ID = 'TU_TEMPLATE_ID';
+    const EMAILJS_USER_ID = 'TU_USER_ID';
+
+    (function(){
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emailjs.com/dist/email.min.js';
+      script.onload = () => {
+        if (emailjs) {
+          emailjs.init(EMAILJS_USER_ID);
+        }
+      };
+      document.head.appendChild(script);
+    })();
+
+    document.getElementById('contactForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMessage').value.trim();
+      const feedback = document.getElementById('contactFeedback');
+      if (!name || !email || !message) {
+        feedback.style.color = '#f87171';
+        feedback.textContent = 'Todos los campos son obligatorios.';
+        return;
+      }
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        feedback.style.color = '#f87171';
+        feedback.textContent = 'Correo no es válido.';
+        return;
+      }
+      if (!window.emailjs) {
+        feedback.style.color = '#facc15';
+        feedback.textContent = 'EmailJS no ha cargado aún. Intenta en unos segundos.';
+        return;
+      }
+      feedback.style.color = '#fff';
+      feedback.textContent = 'Enviando...';
+      const templateParams = {
+        user_name: name,
+        user_email: email,
+        message: message
+      };
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(() => {
+          feedback.style.color = '#a7f3d0';
+          feedback.textContent = 'Mensaje enviado correctamente.';
+          document.getElementById('contactForm').reset();
+        })
+        .catch(err => {
+          console.error(err);
+          feedback.style.color = '#f87171';
+          feedback.textContent = 'Ocurrió un error al enviar. Revisa tu configuración.';
+        });
+    });
+
+    // Inicialización
+    renderProducts();
+    renderCart();
+    updateUserGreeting();
+  </script>
+</body>
+</html>
